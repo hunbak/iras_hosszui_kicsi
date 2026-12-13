@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Betűelem Gyakorló - Kis í betű (Mobilbarát)</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: #ffffff;
+      font-family: Arial, Helvetica, sans-serif;
+      overscroll-behavior: none;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100dvh;
+      padding: env(safe-area-inset-top, 0.4rem) env(safe-area-inset-right, 0.6rem) env(safe-area-inset-bottom, 0.4rem) env(safe-area-inset-left, 0.6rem);
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(0.4rem, 1.5vh, 0.8rem);
+      width: 100%;
+      max-width: 1400px;
+      height: 100%;
+    }
+    svg {
+      width: 100%;
+      max-height: 78dvh;
+      height: auto;
+      display: block;
+    }
+    .buttons {
+      display: flex;
+      gap: clamp(0.8rem, 3vw, 1.5rem);
+      flex-shrink: 0;
+    }
+    button {
+      font-size: clamp(1.1rem, 2.5vw, 1.35rem);
+      font-weight: bold;
+      padding: clamp(9px, 1.8vh, 12px) clamp(24px, 5vw, 36px);
+      border-radius: 12px;
+      cursor: pointer;
+      color: #ffffff;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+      transition: transform 0.1s ease;
+      border: none;
+      touch-action: manipulation;
+    }
+    button:active {
+      transform: scale(0.95);
+    }
+    #playBtn {
+      background-color: #4CAF50;
+      border: 2px solid #2e7d32;
+    }
+    #stopBtn {
+      background-color: #f44336;
+      border: 2px solid #c62828;
+    }
+
+    /* Bohóc animációja a vonalrendszer előterében */
+    .clown-actor {
+      animation: clownEnterWaveExitOnce 10s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+    .clown-legs {
+      animation: clownSteps 0.45s ease-in-out infinite alternate;
+    }
+    .clown-arm-wave {
+      transform-origin: 50px 254px;
+      animation: waveHand 0.8s ease-in-out 4 alternate;
+    }
+    @keyframes clownEnterWaveExitOnce {
+      0% { transform: translate(-140px, 0) scaleX(1); opacity: 0; }
+      5% { opacity: 1; }
+      25% { transform: translate(60px, 0) scaleX(1); }
+      60% { transform: translate(60px, 0) scaleX(1); }
+      64% { transform: translate(60px, 0) scaleX(-1); }
+      95% { transform: translate(-150px, 0) scaleX(-1); opacity: 1; }
+      100% { transform: translate(-170px, 0) scaleX(-1); opacity: 0; }
+    }
+    @keyframes clownSteps {
+      0% { transform: translateY(0) rotate(0deg); }
+      100% { transform: translateY(-3px) rotate(1.5deg); }
+    }
+    @keyframes waveHand {
+      0% { transform: rotate(-8deg); }
+      100% { transform: rotate(20deg); }
+    }
+
+    /* Fekvő mobilnézetben még kompaktabb elrendezés */
+    @media (max-height: 480px) and (orientation: landscape) {
+      svg {
+        max-height: 76dvh;
+      }
+      button {
+        padding: 7px 26px;
+        font-size: 1.05rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <svg viewBox="0 0 740 325" preserveAspectRatio="xMidYMid meet" role="img">
+    <!-- Függőleges margóvonal -->
+    <line x1="115" y1="8" x2="115" y2="312" stroke="#6495ED" stroke-width="1.8"/>
+
+    <!-- Vízszintes vonalazás: két vastag vonal között pontosan 3 sorköz (3 * 38 = 114px) -->
+    <line x1="15" y1="16" x2="725" y2="16" stroke="#6495ED" stroke-width="3"/>
+    <line x1="15" y1="54" x2="725" y2="54" stroke="#6495ED" stroke-width="1.2"/>
+    <line x1="15" y1="92" x2="725" y2="92" stroke="#6495ED" stroke-width="1.2"/>
+    <!-- 1. sor vastag alapvonala -->
+    <line x1="15" y1="130" x2="725" y2="130" stroke="#6495ED" stroke-width="3.2"/>
+    
+    <!-- 3 sorköz a két vastag vonal között -->
+    <line x1="15" y1="168" x2="725" y2="168" stroke="#6495ED" stroke-width="1.2"/>
+    <line x1="15" y1="206" x2="725" y2="206" stroke="#6495ED" stroke-width="1.2"/>
+    <!-- 2. sor vastag alapvonala -->
+    <line x1="15" y1="244" x2="725" y2="244" stroke="#6495ED" stroke-width="3.2"/>
+    <!-- 2. sor pincéje -->
+    <line x1="15" y1="282" x2="725" y2="282" stroke="#6495ED" stroke-width="1.2"/>
+
+    <!-- 1. HÁZIKÓ ÉS LÉPCSŐ -->
+    <g id="house-1">
+      <path d="M35,92 L64,54 L93,92" fill="none" stroke="#6495ED" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="40" y="92" width="48" height="38" fill="none" stroke="#6495ED" stroke-width="3"/>
+      <rect x="52" y="100" width="24" height="23" fill="none" stroke="#6495ED" stroke-width="2.2"/>
+      <line x1="64" y1="100" x2="64" y2="123" stroke="#6495ED" stroke-width="2.2"/>
+      <line x1="52" y1="111.5" x2="76" y2="111.5" stroke="#6495ED" stroke-width="2.2"/>
+      <path d="M47,130 L47,142.6 L62,142.6 L62,155.3 L77,155.3 L77,168 L92,168" fill="none" stroke="#6495ED" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+
+    <!-- 2. HÁZIKÓ ÉS LÉPCSŐ -->
+    <g id="house-2" transform="translate(0, 114)">
+      <path d="M35,92 L64,54 L93,92" fill="none" stroke="#6495ED" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="40" y="92" width="48" height="38" fill="none" stroke="#6495ED" stroke-width="3"/>
+      <rect x="52" y="100" width="24" height="23" fill="none" stroke="#6495ED" stroke-width="2.2"/>
+      <line x1="64" y1="100" x2="64" y2="123" stroke="#6495ED" stroke-width="2.2"/>
+      <line x1="52" y1="111.5" x2="76" y2="111.5" stroke="#6495ED" stroke-width="2.2"/>
+      <path d="M47,130 L47,142.6 L62,142.6 L62,155.3 L77,155.3 L77,168 L92,168" fill="none" stroke="#6495ED" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+
+    <!-- Kezdőpontok és a kis "í" betűk vonásai (1. sorban) -->
+    <g id="dots"></g>
+    <g id="letters"></g>
+    
+    <!-- Író ceruza -->
+    <g id="pencil" style="display:none">
+      <g transform="rotate(28) scale(1.25)">
+        <rect x="-6" y="-72" width="12" height="6" fill="#888888"/>
+        <rect x="-6" y="-66" width="12" height="58" fill="#D9B48A" stroke="#A9784F" stroke-width="1"/>
+        <polygon points="-6,-8 6,-8 0,4" fill="#000000"/>
+      </g>
+    </g>
+
+    <!-- Peti bohóc a vonalas rendszer előterében -->
+    <g class="clown-actor">
+      <g transform="translate(0, -172) scale(1.65)">
+        <g class="clown-legs">
+          <ellipse cx="28" cy="292" rx="9" ry="4.5" fill="#E53935"/>
+          <ellipse cx="46" cy="292" rx="9" ry="4.5" fill="#E53935"/>
+          <circle cx="22" cy="291" r="2.5" fill="#FFF"/>
+          <circle cx="52" cy="291" r="2.5" fill="#FFF"/>
+          <path d="M25,270 L25,289 L34,289 L37,276 L40,289 L49,289 L49,270 Z" fill="#1E88E5"/>
+          <ellipse cx="37" cy="264" rx="14" ry="12" fill="#43A047"/>
+          <circle cx="37" cy="260" r="2" fill="#FDD835"/>
+          <circle cx="37" cy="267" r="2" fill="#FDD835"/>
+          <path d="M23,253 Q30,258 37,253 Q44,258 51,253 Q44,248 37,250 Q30,248 23,253 Z" fill="#FFFFFF" stroke="#E0E0E0" stroke-width="0.8"/>
+          <circle cx="25" cy="239" r="6" fill="#FB8C00"/>
+          <circle cx="24" cy="232" r="5" fill="#FB8C00"/>
+          <circle cx="49" cy="239" r="6" fill="#FB8C00"/>
+          <circle cx="50" cy="232" r="5" fill="#FB8C00"/>
+          <circle cx="37" cy="239" r="12" fill="#FFE0B2"/>
+          <circle cx="33" cy="237" r="1.6" fill="#212121"/>
+          <circle cx="41" cy="237" r="1.6" fill="#212121"/>
+          <ellipse cx="37" cy="243" rx="4.5" ry="3" fill="#FFFFFF"/>
+          <path d="M34,243 Q37,247 40,243" fill="none" stroke="#D32F2F" stroke-width="1.3" stroke-linecap="round"/>
+          <circle cx="37" cy="239.5" r="3" fill="#E53935"/>
+          <path d="M30,228 L44,228 L41,215 L33,215 Z" fill="#8E24AA"/>
+          <ellipse cx="37" cy="228" rx="9" ry="2.2" fill="#AB47BC"/>
+          <circle cx="37" cy="213.5" r="3" fill="#FDD835"/>
+          <path d="M26,256 Q18,264 24,272" fill="none" stroke="#43A047" stroke-width="4.5" stroke-linecap="round"/>
+          <circle cx="24" cy="272" r="3.2" fill="#FFFFFF"/>
+          <g transform="translate(24, 272) rotate(35)">
+            <rect x="-3" y="-16" width="6" height="3" fill="#E53935"/>
+            <rect x="-3" y="-13" width="6" height="20" fill="#FDD835" stroke="#F57F17" stroke-width="0.8"/>
+            <polygon points="-3,7 3,7 0,14" fill="#D7CCC8"/>
+            <polygon points="-1.5,10.5 1.5,10.5 0,14" fill="#212121"/>
+          </g>
+          <g class="clown-arm-wave">
+            <path d="M47,254 Q56,248 52,235" fill="none" stroke="#43A047" stroke-width="4.5" stroke-linecap="round"/>
+            <circle cx="52" cy="234" r="3.4" fill="#FFFFFF"/>
+          </g>
+        </g>
+      </g>
+    </g>
+  </svg>
+
+  <div class="buttons">
+    <button id="playBtn">Írás!</button>
+    <button id="stopBtn">Állj!</button>
+  </div>
+</div>
+
+<script>
+const dotsG = document.getElementById('dots');
+const lettersG = document.getElementById('letters');
+const pencil = document.getElementById('pencil');
+const playBtn = document.getElementById('playBtn');
+const stopBtn = document.getElementById('stopBtn');
+
+const topLineY = 54.00;
+const midY = 92.00;
+const baseY = 130.00;
+const rCup = 12.1;
+const springY = baseY - rCup;
+
+const leadInDx = 15.0;
+const leadInStartY = midY + 13.5;
+
+const accentTopY = topLineY + 3.5;
+const accentBotY = 73.00;
+
+const count = 5;
+const startBaseX = 155;
+const spacing = 114;
+
+const strokes = [];
+
+for (let i = 0; i < count; i++) {
+  const iStemX = startBaseX + i * spacing;
+  const leadStartX = iStemX - leadInDx;
+  const endX = iStemX + 2 * rCup;
+
+  const dMain = `M ${leadStartX.toFixed(2)} ${leadInStartY.toFixed(2)} ` +
+                `L ${iStemX.toFixed(2)} ${midY.toFixed(2)} ` +
+                `L ${iStemX.toFixed(2)} ${springY.toFixed(2)} ` +
+                `A ${rCup.toFixed(2)} ${rCup.toFixed(2)} 0 0 0 ${endX.toFixed(2)} ${springY.toFixed(2)}`;
+
+  const pMain = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  pMain.setAttribute('d', dMain);
+  pMain.setAttribute('fill', 'none');
+  pMain.setAttribute('stroke', '#000000');
+  pMain.setAttribute('stroke-width', '7');
+  pMain.setAttribute('stroke-linecap', 'round');
+  pMain.setAttribute('stroke-linejoin', 'round');
+  lettersG.appendChild(pMain);
+  strokes.push({ el: pMain, type: 'main' });
+
+  const dAccent = `M ${iStemX.toFixed(2)} ${accentTopY.toFixed(2)} ` +
+                  `L ${iStemX.toFixed(2)} ${accentBotY.toFixed(2)}`;
+  const pAccent = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  pAccent.setAttribute('d', dAccent);
+  pAccent.setAttribute('fill', 'none');
+  pAccent.setAttribute('stroke', '#000000');
+  pAccent.setAttribute('stroke-width', '7');
+  pAccent.setAttribute('stroke-linecap', 'round');
+  lettersG.appendChild(pAccent);
+  strokes.push({ el: pAccent, type: 'accent' });
+
+  const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+  dot.setAttribute('cx', leadStartX.toFixed(2));
+  dot.setAttribute('cy', leadInStartY.toFixed(2));
+  dot.setAttribute('r', '3.5');
+  dot.setAttribute('fill', '#000000');
+  dotsG.appendChild(dot);
+}
+
+strokes.forEach(s => {
+  const len = s.el.getTotalLength();
+  s.el.style.strokeDasharray = len;
+  s.el.style.strokeDashoffset = len;
+  s.len = len;
+});
+
+const DUR_MAIN = 1500;
+const DUR_ACCENT = 350;
+const DUR_LIFT = 330;
+const HOLD_FULL = 3000;
+const CLEAR_PAUSE = 1500;
+
+let running = false;
+let rafId = null;
+let phase = 'draw';
+let strokeIdx = 0;
+let phaseElapsed = 0;
+let phaseStart = null;
+let moveFrom = null, moveTo_ = null;
+
+function phaseDuration() {
+  if (phase === 'draw') {
+    if (strokes[strokeIdx].type === 'main') return DUR_MAIN;
+    if (strokes[strokeIdx].type === 'accent') return DUR_ACCENT;
+  }
+  if (phase === 'lift') return DUR_LIFT;
+  if (phase === 'holdFull') return HOLD_FULL;
+  if (phase === 'clearPause') return CLEAR_PAUSE;
+}
+
+function enterPhase(newPhase) {
+  phase = newPhase;
+  phaseElapsed = 0;
+  if (phase === 'draw') {
+    strokes[strokeIdx].el.style.strokeDashoffset = strokes[strokeIdx].len;
+    pencil.style.display = 'block';
+  } else if (phase === 'lift') {
+    const curP = strokes[strokeIdx].el;
+    moveFrom = curP.getPointAtLength(strokes[strokeIdx].len);
+    moveTo_ = strokes[strokeIdx + 1].el.getPointAtLength(0);
+  } else if (phase === 'holdFull') {
+    pencil.style.display = 'none';
+  } else if (phase === 'clearPause') {
+    strokes.forEach(s => { s.el.style.strokeDashoffset = s.len; });
+    pencil.style.display = 'none';
+  }
+}
+
+function applyVisual(t) {
+  if (phase === 'draw') {
+    const s = strokes[strokeIdx];
+    s.el.style.strokeDashoffset = s.len * (1 - t);
+    const pt = s.el.getPointAtLength(t * s.len);
+    pencil.setAttribute('transform', `translate(${pt.x.toFixed(1)},${(pt.y - 2.5).toFixed(1)})`);
+  } else if (phase === 'lift') {
+    const x = moveFrom.x + (moveTo_.x - moveFrom.x) * t;
+    const y = moveFrom.y + (moveTo_.y - moveFrom.y) * t;
+    pencil.setAttribute('transform', `translate(${x.toFixed(1)},${(y - 2.5).toFixed(1)})`);
+  }
+}
+
+function advancePhase() {
+  if (phase === 'draw') {
+    if (strokeIdx >= strokes.length - 1) {
+      enterPhase('holdFull');
+    } else {
+      enterPhase('lift');
+    }
+  } else if (phase === 'lift') {
+    strokeIdx += 1;
+    enterPhase('draw');
+  } else if (phase === 'holdFull') {
+    strokeIdx = 0;
+    enterPhase('clearPause');
+  } else if (phase === 'clearPause') {
+    strokeIdx = 0;
+    enterPhase('draw');
+  }
+  phaseStart = performance.now();
+  rafId = requestAnimationFrame(tick);
+}
+
+function tick(now) {
+  if (!running) return;
+  const dur = phaseDuration();
+  const t = Math.min(1, (now - phaseStart) / dur);
+  applyVisual(t);
+  if (t < 1) {
+    rafId = requestAnimationFrame(tick);
+  } else {
+    advancePhase();
+  }
+}
+
+function startWriting() {
+  if (running) return;
+  running = true;
+  if (strokeIdx === 0 && phase === 'draw' && phaseElapsed === 0) {
+    const p0 = strokes[0].el.getPointAtLength(0);
+    pencil.setAttribute('transform', `translate(${p0.x.toFixed(1)},${(p0.y - 2.5).toFixed(1)})`);
+  }
+  pencil.style.display = 'block';
+  phaseStart = performance.now() - phaseElapsed;
+  rafId = requestAnimationFrame(tick);
+}
+
+function stopWriting() {
+  if (!running) return;
+  phaseElapsed = performance.now() - phaseStart;
+  running = false;
+  if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+}
+
+playBtn.addEventListener('click', startWriting);
+stopBtn.addEventListener('click', stopWriting);
+</script>
+</body>
+</html>
